@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Debug Tool</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .debug-panel {
+            background: #333;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .debug-info {
+            background: #444;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        iframe {
+            width: 100%;
+            height: 800px;
+            border: 2px solid #555;
+            border-radius: 10px;
+        }
+        .debug-controls {
+            background: #555;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        button {
+            background: #007AFF;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056CC;
+        }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Multi-Agent Dashboard Debug Tool</h1>
+    
+    <div class="debug-panel">
+        <h2>📊 Dashboard Status</h2>
+        <div id="dashboard-status" class="debug-info">Loading dashboard...</div>
+    </div>
+
+    <div class="debug-controls">
+        <button onclick="analyzeDashboard()">🔍 Analyze Dashboard Issues</button>
+        <button onclick="testAgentFlow()">🤖 Test Agent Flow</button>
+        <button onclick="checkResponsive()">📱 Check Responsive Design</button>
+        <button onclick="debugTransparency()">🔬 Debug Transparency Panel</button>
+    </div>
+
+    <div class="debug-panel">
+        <h2>🐛 Debug Results</h2>
+        <div id="debug-results" class="debug-info">
+            Click buttons above to run diagnostics...
+        </div>
+    </div>
+
+    <div class="debug-panel">
+        <h2>🌐 Live Dashboard</h2>
+        <iframe id="dashboard-frame" src="http://localhost:3001"></iframe>
+    </div>
+
+    <script>
+        let debugResults = document.getElementById('debug-results');
+        let dashboardStatus = document.getElementById('dashboard-status');
+        let dashboardFrame = document.getElementById('dashboard-frame');
+
+        function log(message) {
+            debugResults.innerHTML += `<div style="margin: 5px 0; color: #00ff00;">[${new Date().toLocaleTimeString()}] ${message}</div>`;
+        }
+
+        function error(message) {
+            debugResults.innerHTML += `<div style="margin: 5px 0; color: #ff6b6b;">[ERROR] ${message}</div>`;
+        }
+
+        function warn(message) {
+            debugResults.innerHTML += `<div style="margin: 5px 0; color: #ffd93d;">[WARN] ${message}</div>`;
+        }
+
+        // Test dashboard connectivity
+        async function testDashboardConnection() {
+            try {
+                const response = await fetch('http://localhost:3001');
+                if (response.ok) {
+                    dashboardStatus.innerHTML = '✅ Dashboard server is running at http://localhost:3001';
+                    return true;
+                } else {
+                    dashboardStatus.innerHTML = '❌ Dashboard server returned error: ' + response.status;
+                    return false;
+                }
+            } catch (e) {
+                dashboardStatus.innerHTML = '❌ Cannot connect to dashboard server: ' + e.message;
+                return false;
+            }
+        }
+
+        async function analyzeDashboard() {
+            log('🔍 Starting comprehensive dashboard analysis...');
+            
+            if (!await testDashboardConnection()) {
+                error('Cannot analyze dashboard - server not accessible');
+                return;
+            }
+
+            try {
+                // Access iframe content (same origin)
+                const iframe = dashboardFrame.contentDocument || dashboardFrame.contentWindow.document;
+                
+                if (!iframe) {
+                    error('Cannot access dashboard iframe content');
+                    return;
+                }
+
+                // Check for key elements
+                log('📊 Analyzing dashboard structure...');
+                
+                const dashboard = iframe.querySelector('.dashboard');
+                const portfolioChart = iframe.querySelector('#portfolioChart');
+                const transparencyPanel = iframe.querySelector('#dataTransparency');
+                const agentSteps = iframe.querySelectorAll('.agent-step');
+                const runButton = iframe.querySelector('.run-analysis-btn');
+
+                // Dashboard layout analysis
+                if (dashboard) {
+                    const style = window.getComputedStyle ? iframe.defaultView.getComputedStyle(dashboard) : dashboard.currentStyle;
+                    log(`✅ Dashboard container found - Grid: ${style.gridTemplateColumns} x ${style.gridTemplateRows}`);
+                } else {
+                    error('❌ Dashboard container not found');
+                }
+
+                // Portfolio chart analysis  
+                if (portfolioChart) {
+                    const chartRect = portfolioChart.getBoundingClientRect();
+                    const chartVisible = chartRect.width > 0 && chartRect.height > 0;
+                    log(`📈 Portfolio chart: ${chartVisible ? '✅ Visible' : '❌ Hidden'} (${chartRect.width}x${chartRect.height})`);
+                } else {
+                    error('❌ Portfolio chart element not found');
+                }
+
+                // Transparency panel analysis
+                if (transparencyPanel) {
+                    const panelVisible = transparencyPanel.classList.contains('visible');
+                    const panelStyle = iframe.defaultView.getComputedStyle(transparencyPanel);
+                    const panelRect = transparencyPanel.getBoundingClientRect();
+                    
+                    log(`🔍 Transparency panel: ${panelVisible ? '✅ Active' : '⚠️ Hidden'}`);
+                    log(`   - Display: ${panelStyle.display}`);
+                    log(`   - Position: ${panelRect.top}px from top`);
+                    log(`   - Size: ${panelRect.width}x${panelRect.height}px`);
+
+                    const agentCards = transparencyPanel.querySelectorAll('.agent-data-card');
+                    log(`   - Agent cards: ${agentCards.length} found`);
+
+                    if (agentCards.length > 0) {
+                        const firstCard = agentCards[0];
+                        const cardRect = firstCard.getBoundingClientRect();
+                        const cardStyle = iframe.defaultView.getComputedStyle(firstCard);
+                        
+                        log(`   - First card: ${cardRect.width}x${cardRect.height}px`);
+                        log(`   - Card overflow: ${cardStyle.overflow}`);
+                    }
+                } else {
+                    error('❌ Transparency panel not found');
+                }
+
+                // Agent steps analysis
+                log(`🤖 Agent steps: ${agentSteps.length} found`);
+                agentSteps.forEach((step, i) => {
+                    const stepRect = step.getBoundingClientRect();
+                    const isVisible = stepRect.width > 0 && stepRect.height > 0;
+                    log(`   - Step ${i + 1}: ${isVisible ? '✅' : '❌'} ${step.dataset.agent}`);
+                });
+
+                // Button analysis
+                if (runButton) {
+                    const btnRect = runButton.getBoundingClientRect();
+                    const btnDisabled = runButton.disabled;
+                    log(`🚀 Run button: ${btnDisabled ? '⚠️ Disabled' : '✅ Ready'} (${btnRect.width}x${btnRect.height}px)`);
+                } else {
+                    error('❌ Run analysis button not found');
+                }
+
+                // Viewport and scrolling analysis
+                const bodyHeight = iframe.body.scrollHeight;
+                const windowHeight = iframe.defaultView.innerHeight;
+                const currentScroll = iframe.defaultView.pageYOffset;
+                
+                log(`📏 Viewport analysis:`);
+                log(`   - Body height: ${bodyHeight}px`);
+                log(`   - Window height: ${windowHeight}px`);
+                log(`   - Current scroll: ${currentScroll}px`);
+                log(`   - Scrollable: ${bodyHeight > windowHeight ? '✅ Yes' : '❌ No'}`);
+
+            } catch (e) {
+                error('Failed to analyze dashboard: ' + e.message);
+            }
+        }
+
+        async function testAgentFlow() {
+            log('🤖 Testing agent flow...');
+            
+            try {
+                const iframe = dashboardFrame.contentDocument || dashboardFrame.contentWindow.document;
+                const runButton = iframe.querySelector('.run-analysis-btn');
+                
+                if (!runButton) {
+                    error('Run button not found');
+                    return;
+                }
+
+                if (runButton.disabled) {
+                    warn('Run button is disabled');
+                    return;
+                }
+
+                log('Clicking run analysis button...');
+                runButton.click();
+                
+                // Monitor for changes
+                let checks = 0;
+                const maxChecks = 15; // 30 seconds
+                
+                const checkInterval = setInterval(() => {
+                    checks++;
+                    
+                    const transparencyPanel = iframe.querySelector('#dataTransparency');
+                    const panelVisible = transparencyPanel && transparencyPanel.classList.contains('visible');
+                    
+                    log(`Check ${checks}/${maxChecks}: Transparency panel ${panelVisible ? '✅ Visible' : '❌ Hidden'}`);
+                    
+                    if (panelVisible) {
+                        log('✅ Agent flow activated transparency panel!');
+                        clearInterval(checkInterval);
+                        
+                        // Analyze agent cards
+                        const agentCards = transparencyPanel.querySelectorAll('.agent-data-card');
+                        log(`Found ${agentCards.length} agent cards`);
+                        
+                        agentCards.forEach((card, i) => {
+                            const cardRect = card.getBoundingClientRect();
+                            const isActive = card.classList.contains('active');
+                            const isCompleted = card.classList.contains('completed');
+                            const agentName = card.id.replace('data-card-', '');
+                            
+                            log(`   Card ${i + 1} (${agentName}): ${isActive ? '🔄 Active' : isCompleted ? '✅ Done' : '⏳ Pending'} (${cardRect.width}x${cardRect.height}px)`);
+                        });
+                        
+                        return;
+                    }
+                    
+                    if (checks >= maxChecks) {
+                        error('Timeout: Transparency panel never appeared');
+                        clearInterval(checkInterval);
+                    }
+                }, 2000);
+                
+            } catch (e) {
+                error('Failed to test agent flow: ' + e.message);
+            }
+        }
+
+        async function checkResponsive() {
+            log('📱 Testing responsive design...');
+            
+            const iframe = dashboardFrame;
+            const sizes = [
+                { width: 1920, height: 1080, name: 'Desktop' },
+                { width: 1024, height: 768, name: 'Tablet' },
+                { width: 375, height: 667, name: 'Mobile' }
+            ];
+            
+            for (const size of sizes) {
+                iframe.style.width = size.width + 'px';
+                iframe.style.height = size.height + 'px';
+                
+                // Wait for iframe to resize
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                try {
+                    const doc = iframe.contentDocument || iframe.contentWindow.document;
+                    const dashboard = doc.querySelector('.dashboard');
+                    
+                    if (dashboard) {
+                        const style = doc.defaultView.getComputedStyle(dashboard);
+                        log(`${size.name} (${size.width}x${size.height}): Grid ${style.gridTemplateColumns}`);
+                    }
+                } catch (e) {
+                    error(`Failed to check ${size.name}: ${e.message}`);
+                }
+            }
+            
+            // Reset to full size
+            iframe.style.width = '100%';
+            iframe.style.height = '800px';
+        }
+
+        async function debugTransparency() {
+            log('🔬 Deep debugging transparency panel...');
+            
+            try {
+                const iframe = dashboardFrame.contentDocument || dashboardFrame.contentWindow.document;
+                const transparencyPanel = iframe.querySelector('#dataTransparency');
+                
+                if (!transparencyPanel) {
+                    error('Transparency panel element not found in DOM');
+                    return;
+                }
+                
+                const computedStyle = iframe.defaultView.getComputedStyle(transparencyPanel);
+                const rect = transparencyPanel.getBoundingClientRect();
+                
+                log('🔍 Transparency Panel Debug Info:');
+                log(`   - Element exists: ✅`);
+                log(`   - Classes: ${transparencyPanel.className}`);
+                log(`   - Display: ${computedStyle.display}`);
+                log(`   - Visibility: ${computedStyle.visibility}`);
+                log(`   - Opacity: ${computedStyle.opacity}`);
+                log(`   - Position: ${computedStyle.position}`);
+                log(`   - Top: ${computedStyle.top}`);
+                log(`   - Left: ${computedStyle.left}`);
+                log(`   - Width: ${computedStyle.width}`);
+                log(`   - Height: ${computedStyle.height}`);
+                log(`   - BoundingRect: ${rect.width}x${rect.height} at (${rect.left}, ${rect.top})`);
+                log(`   - Max-height: ${computedStyle.maxHeight}`);
+                log(`   - Overflow: ${computedStyle.overflow}`);
+                log(`   - Grid-column: ${computedStyle.gridColumn}`);
+                
+                const container = transparencyPanel.querySelector('#agentDataContainer');
+                if (container) {
+                    const containerStyle = iframe.defaultView.getComputedStyle(container);
+                    const containerRect = container.getBoundingClientRect();
+                    
+                    log('📦 Container Debug Info:');
+                    log(`   - Display: ${containerStyle.display}`);
+                    log(`   - Grid template columns: ${containerStyle.gridTemplateColumns}`);
+                    log(`   - Gap: ${containerStyle.gap}`);
+                    log(`   - Padding: ${containerStyle.padding}`);
+                    log(`   - BoundingRect: ${containerRect.width}x${containerRect.height}`);
+                    
+                    const cards = container.querySelectorAll('.agent-data-card');
+                    log(`   - Agent cards found: ${cards.length}`);
+                    
+                    cards.forEach((card, i) => {
+                        const cardRect = card.getBoundingClientRect();
+                        const cardStyle = iframe.defaultView.getComputedStyle(card);
+                        log(`     Card ${i + 1}: ${cardRect.width}x${cardRect.height}px, display: ${cardStyle.display}`);
+                    });
+                } else {
+                    error('Agent data container not found inside transparency panel');
+                }
+                
+            } catch (e) {
+                error('Failed to debug transparency panel: ' + e.message);
+            }
+        }
+
+        // Initialize
+        testDashboardConnection();
+        
+        // Auto-refresh connection status every 10 seconds
+        setInterval(testDashboardConnection, 10000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm init:*)",
+      "Bash(npm install:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(mkdir:*)",
+      "Bash(npm run typecheck:*)",
+      "Bash(npm run build:*)",
+      "Bash(timeout 5s npm start)",
+      "Bash(npm run lint)",
+      "Bash(npm run format:*)",
+      "Bash(npm start)",
+      "Bash(npm test)",
+      "Bash(npx tsc:*)",
+      "Bash(node:*)",
+      "Bash(NODE_OPTIONS=\"--loader ts-node/esm\" node src/mock/basic-test.js)",
+      "Bash(npm run cli:*)",
+      "Bash(timeout 10s npm run cli -- interactive)",
+      "Bash(npm run test:*)",
+      "Bash(npm run setup-llm:*)",
+      "Bash(npm run dashboard:*)",
+      "Bash(python3:*)",
+      "Bash(pip3 install:*)",
+      "Bash(git init:*)",
+      "Bash(touch:*)",
+      "Bash(git add:*)",
+      "Bash(gh repo create:*)",
+      "Bash(git remote add:*)",
+      "Bash(git remote set-url:*)",
+      "Bash(git push:*)",
+      "Bash(git filter-branch:*)",
+      "Bash(git reset:*)",
+      "Bash(rm:*)"
+    ],
+    "deny": []
+  }
+}
